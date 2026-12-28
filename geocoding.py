@@ -33,3 +33,10 @@ def find_home(city, street, house_number):
 
     place = places[0]
     return {"lat": float(place["lat"]), "lon": float(place["lon"]), "precision": "street"}
+
+
+def find_addresses(addresses):
+    results = []
+    for city, street, house_number in addresses:
+        results.append(find_home(city, street, house_number))
+    return results

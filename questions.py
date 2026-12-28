@@ -21,15 +21,17 @@ questions = {
 transit_fields = ["max_transit_minutes", "max_transfers", "train_extra_minutes"]
 
 
-def ask_missing(answers):
+def find_missing(answers):
+    missing = []
+    modes = answers["allowed_modes"] or ""
     for field in questions:
-        if field == "max_driving_minutes" and "driving" not in answers["allowed_modes"]:
+        if field == "max_driving_minutes" and "driving" not in modes:
             continue
-        if field in transit_fields and "transit" not in answers["allowed_modes"]:
+        if field in transit_fields and "transit" not in modes:
             continue
         if answers[field] is None:
-            answers[field] = input(questions[field] + " ")
-    return answers
+            missing.append(field)
+    return missing
 
 preference_fields = [
     "preferred_departure",
