@@ -17,8 +17,9 @@ Write times as HH:MM. For allowed_modes use only: driving, transit, or driving a
 In skipped, list the names of the missing topics that the user said they do not know or do not want to answer.
 
 Then write reply:
-- Write in the language of the user's last message (Hebrew or English only).
-- React briefly to what the user just said, then ask about the first one or two missing topics below that the user has not answered yet.
+- Always write in the reply language given at the end, even if the user's last message is in another language.
+- Ask about the first one or two missing topics below that the user has not answered yet.
+- Do not repeat or summarize what the user said. You may start with a word or two, such as "Great" or "Thanks", but vary it and often skip it.
 - Keep it to two or three short sentences. Do not mention field names.
 - Skip driving questions if the user does not drive, and public transport questions if the user does not use it.
 - Do not ask again about skipped topics.
@@ -26,12 +27,21 @@ Then write reply:
 """
 
 
+def find_language(conversation):
+    first_message = conversation.strip().split("\n")[0]
+    for letter in first_message:
+        if "\u05d0" <= letter <= "\u05ea":  # Hebrew letters
+            return "Hebrew"
+    return "English"
+
+
 def chat_turn(conversation, missing):
     topics = "\n".join(f"- {field}: {questions[field]}" for field in missing)
+    language = find_language(conversation)
     client = genai.Client()
     response = client.interactions.create(
         model="gemini-3.5-flash-lite",
-        input=f"{RULES}\nMissing topics:\n{topics}\n\nConversation:\n{conversation}",
+        input=f"{RULES}\nMissing topics:\n{topics}\n\nConversation:\n{conversation}\n\nReply language: {language}",
         response_format={
             "type": "text",
             "mime_type": "application/json",
