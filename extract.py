@@ -43,3 +43,4 @@ Text: {text}""",
 
 if __name__ == "__main__":
     print(extract_answers(input("Tell me about your commute: ")))
+   
